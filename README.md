@@ -4,7 +4,7 @@ Cyber fish tank: a Xiaozhi ESP32-S3 board (WiFi makerstar-minicam, 2.8" screen) 
 
 ## Current versions
 - **Firmware:** face-wake build, flash merged image at **0x0** — see `firmware/binary/README.md`
-- **Holder:** STL v3 in `holder/` (84 x 96 x 42 mm base)
+- **Holder:** STL v4 (3-button) in `holder/` (84 x 96 x 42 mm base)
 - **Rebuild:** `firmware/build/` — pinned upstream commit, ESP-IDF v5.5.2, sdkconfig, dependencies.lock and overlay files
 - **Board docs:** `docs/board-specs-and-dimensions.md`, `docs/developer-guide-v3.txt`, `docs/current-versions.md`
 - **Drawings:** `drawings/board-top.dxf`, `drawings/board-bottom.dxf`
