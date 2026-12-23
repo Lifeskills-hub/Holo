@@ -1,14 +1,14 @@
-# Clownfish HoloCubic holder — printable STL set (v3)
+# Clownfish HoloCubic holder — printable STL set (v4, 3-button)
 
-v3 fixes found in a second audit of v2: button-retainer screw holes moved to match the top-shell bosses (spacing 23 x 11 mm); camera cradle redesigned so it fits its bay and centres the lens on the front aperture; battery/speaker cross-ribs removed so both parts can drop in from above. Use v3, not v2.
+v4 redesigns the front deck for all three external buttons: Volume- (left), BOOT/feed (centre), Volume+ (right), with raised − ● + symbols and one long retainer plate. It keeps the v3 camera cradle, battery/speaker pockets and shell dimensions. Use v4 if you have all 3 buttons; v3 was the one-button version.
 
 Base footprint: **84 × 96 mm**. Assembled shell height: **42 mm** to the top of the prism tray. With the 50 mm prism seated, total height is about **92 mm**.
 
 ## Files
 
 1. `01_bottom_shell.stl` — electronics tray: board standoffs/rails, battery pocket, speaker pocket/grille, microphone cup, camera rails, rear USB-C opening, side vents.
-2. `02_top_shell_prism_tray.stl` — top shell with screen recess/retaining rails, 44 × 44 mm optical window, 51.0 × 51.0 mm prism locating pocket, one-button opening and rear vents.
-3. `03_button_retainer.stl` — clamp plate for the single square external button.
+2. `02_top_shell_prism_tray.stl` — top shell with screen recess/retaining rails, 44 × 44 mm optical window, 51.0 × 51.0 mm prism locating pocket, three-button openings (Vol-/BOOT/Vol+) and rear vents.
+3. `03_button_retainer.stl` — long clamp plate for all three square external buttons (72 x 16 mm, 8 screws).
 4. `04_camera_cradle.stl` — cradle for the documented 8 × 8 × 5.7 mm camera module.
 5. `stl-preview.png` — exploded render of the actual STL meshes.
 6. `build_holder_stl.py` — parametric generator source.
@@ -27,7 +27,7 @@ The seller pack does not dimension the battery, speaker or external button, so t
 
 - Battery pocket: **33 × 44 mm** clear; recommended battery maximum **32 × 43 × 9 mm** with foam.
 - Speaker pocket: **28 × 23 mm** clear; recommended speaker maximum **24 × 16 mm** to clear the corner screw boss, foam-sealed against the front grille.
-- Button pocket: **17.8 × 17.4 mm** (width × depth), with a 13.8 × 13.8 mm opening in the top deck and a separate 28 × 17 mm retainer plate.
+- Button pockets: **three, each 17.8 × 17.8 mm clear**, centres x=-22.5/0/+22.5 mm, each with a 13.8 × 13.8 mm opening in the top deck and one shared 72 × 16 mm retainer plate (8 × M2 screws). Collision-tested with 16.5 × 16.5 mm button bodies and 12.5 mm caps: zero overlap.
 - Board mounting: edge rails plus four standoffs. If the board holes do not line up exactly, use the rails and a small foam pad instead of forcing screws.
 
 Test-fit these three parts before final assembly. Add foam tape where a part is smaller than its pocket.
@@ -63,13 +63,13 @@ Test-fit these three parts before final assembly. Add foam tape where a part is 
 5. Mount the 40 × 40 mm board on the left standoffs/rails with its USB-C edge toward the rear opening.
 6. Route wires through the channels; keep them clear of the screen and prism tray.
 7. Fit the screen face-up into the top-shell recess. The 44 × 44 mm window is the black mask for the square clownfish image.
-8. Fit the single button from below the front deck and clamp it with `03_button_retainer.stl` using four small M2 screws.
+8. Fit the three buttons from below the front deck — Volume- left, BOOT centre, Volume+ right (raised − ● + symbols on the deck) — route each wire through its retainer hole, and clamp all three with `03_button_retainer.stl` using eight small M2 screws.
 9. Close the shells with four M3 screws at the corners.
 10. Seat the prism in the tray. The tray ledge carries the cube; it should not press hard on the screen. Thin silicone pads can be added at the tray corners.
 
-## Check before printing: camera FPC reach
+## Camera FPC reach
 
-In this layout the front camera module rear is about **38 mm** from the main board's front edge, but the documented camera FPC is only **23.01 mm** long. If your camera ribbon really is 23 mm, it cannot reach the board in this layout — you would need a longer FPC/extension, or the board moved forward (with a USB-C extension to the rear), or the camera relocated. Measure your actual ribbon and where its connector sits on the board before printing the bottom shell. The rest of the holder does not depend on this.
+The front camera module rear is about **38 mm** from the main board's front edge. The documented FPC is 23.01 mm, but the owner confirmed on 2026-12-22 that his actual ribbon is longer and reaches, so this layout is kept. If your ribbon is only 23 mm, measure before printing the bottom shell.
 
 ## Safety note from the seller manual
 

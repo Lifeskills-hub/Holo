@@ -9,7 +9,7 @@ Updated: 22 Dec 2026 · Board: WiFi makerstar-minicam (ESP32-S3 N16R8, 2.8" scre
   - Voice: feed / come here / hide / spin / sleep / wake; button single-click also feeds
   - Face wake **only on external power, never on battery**
   - SHA-256: `e82ebcc5a00f2f7f7c3d645e7f9f8908315ba64b4629a66cdbf12672a29acdb7`
-- **Holder:** `clownfish-holder-stl-v3.zip` — 84×96×42mm two-shell base, 4 parts, one front button
+- **Holder:** `clownfish-holder-stl-v4.zip` — 84×96×42mm two-shell base, 4 parts, one front button
   - SHA-256: `52bc98c2c055cf24d00242bb03cb1efa001a30005a3af323fdb493ce91ca2199`
 - **Developer guide:** `esp32-2.8inch-developer-guide-v3.pdf`
 

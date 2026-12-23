@@ -15,7 +15,8 @@ The seller documents do not dimension the battery, speaker or external
 button. Those pockets are intentionally generous:
 - Battery pocket: 33 x 44 x 12 mm clear.
 - Speaker pocket: 33 x 23 x 14 mm clear.
-- Button pocket: 17.8 x 17.8 mm, with a 13.8 x 13.8 mm top opening.
+- Three button pockets at x=-22.5/0/+22.5 (Volume-/BOOT/Volume+), each
+  17.8 x 17.8 mm, with 13.8 x 13.8 mm top openings.
 
 Coordinate system: x = width, y = depth (front -48, rear +48), z = height.
 All units are millimetres.
@@ -184,25 +185,39 @@ def top_shell():
     additions += [
         box(-27.5, PRISM_CY, 33.5, 2, 71.5, 3),
         box(27.5, PRISM_CY, 33.5, 2, 71.5, 3),
-        # Front/rear rails split to leave FPC exit slots.
-        box(-18, PRISM_CY - 36.75, 33.5, 20, 2, 3),
-        box(18, PRISM_CY - 36.75, 33.5, 20, 2, 3),
+        # Front rail segments sit in the gaps between the three button
+        # pockets (x=+/-12) so they cannot intrude into any pocket;
+        # rear rails split for the FPC exit slot.
+        box(-11.25, PRISM_CY - 36.75, 33.5, 4.5, 2, 3),
+        box(11.25, PRISM_CY - 36.75, 33.5, 4.5, 2, 3),
         box(-18, PRISM_CY + 36.75, 33.5, 20, 2, 3),
         box(18, PRISM_CY + 36.75, 33.5, 20, 2, 3),
     ]
     # No spring tabs intruding into the screen recess; use foam tape on the
     # module back if it needs clamping.
 
-    # Button pocket shoulder under the front deck. Pocket is 17.8 x 17.8;
-    # the separate retainer plate clamps the module from below.
+    # Three button pockets under the front deck, centres x=-22.5/0/+22.5
+    # (Volume- / BOOT-feed / Volume+), each 17.8 x 17.8 mm clear.
+    # Outer walls at x=+/-32.4; solid dividers fill the 4.7 mm gaps
+    # between pockets. One long retainer plate clamps all three modules.
     additions += [
-        box(-9.9, -36.2, 34, 2, 17.8, 4),   # button pocket left wall
-        box(9.9, -36.2, 34, 2, 17.8, 4),    # button pocket right wall
-        box(0, -45.6, 34, 21.8, 1, 4),      # front wall
-        box(0, -27.2, 34, 21.8, 1, 4),      # rear wall, clear of screen
+        box(-32.4, -36.2, 34, 2, 17.8, 4),  # left outer wall
+        box(32.4, -36.2, 34, 2, 17.8, 4),   # right outer wall
+        box(-11.25, -36.2, 34, 4.7, 17.8, 4),  # divider Vol- / BOOT
+        box(11.25, -36.2, 34, 4.7, 17.8, 4),   # divider BOOT / Vol+
+        box(0, -45.6, 34, 66.8, 1, 4),      # front wall
+        box(0, -27.2, 34, 66.8, 1, 4),      # rear wall, clear of screen
     ]
-    # Button-retainer screw bosses under the deck.
-    for x in (-11.5, 11.5):
+    # Raised symbols on the front deck strip: minus (left), dot (centre
+    # BOOT), plus (right). Deck top is z=38 outside the prism tray.
+    additions += [
+        box(-22.5, -45.4, 38.3, 7, 1.8, 0.6),          # minus
+        cyl(0, -45.4, 38.3, 2.2, 0.6),               # BOOT dot
+        box(22.5, -45.4, 38.3, 7, 1.8, 0.6),           # plus horizontal
+        box(22.5, -45.4, 38.3, 1.8, 4.4, 0.6),         # plus vertical
+    ]
+    # Button-retainer screw bosses under the deck (8 screws).
+    for x in (-33.5, -11.25, 11.25, 33.5):
         for y in (-41.7, -30.7):
             additions.append(cyl(x, y, 30, 2.6, 4))
 
@@ -221,9 +236,10 @@ def top_shell():
     # Optical window through the top plate: 44 x 44 mm black-mask opening.
     # The prism tray ledge, not the screen, carries the cube.
     cutters.append(box(0, PRISM_CY, 38, 44, 44, 8))
-    # Button cap opening.
-    cutters.append(box(0, -36.2, 38, 13.8, 13.8, 8))
-    for x in (-11.5, 11.5):
+    # Three button cap openings.
+    for x in (-22.5, 0, 22.5):
+        cutters.append(box(x, -36.2, 38, 13.8, 13.8, 8))
+    for x in (-33.5, -11.25, 11.25, 33.5):
         for y in (-41.7, -30.7):
             cutters.append(cyl(x, y, 29, 0.8, 6))  # M2 pilot, 1.6 mm
     # Corner screw clearance holes + countersinks.
@@ -240,11 +256,12 @@ def top_shell():
 
 
 def button_retainer():
-    plate = rounded_box(0, 0, 0, 2.4, 28, 17, 3)
-    cutters = [box(0, 0, 1.2, 11, 11, 5)]
-    # Hole spacing must match the top-shell bosses: x +/-11.5,
-    # y = -41.7 / -30.7 around button centre -36.2, i.e. +/-5.5.
-    for x in (-11.5, 11.5):
+    # One long clamp plate for all three buttons: 72 x 16 mm, wire holes
+    # under each button centre, 8 screw holes matching the top-shell
+    # bosses at x=-33.5/-11.25/+11.25/+33.5, y=+/-5.5 around centre -36.2.
+    plate = rounded_box(0, 0, 0, 2.4, 72, 16, 3)
+    cutters = [box(x, 0, 1.2, 11, 11, 5) for x in (-22.5, 0, 22.5)]
+    for x in (-33.5, -11.25, 11.25, 33.5):
         for y in (-5.5, 5.5):
             cutters.append(cyl(x, y, 1.2, 1.25, 5))
     return difference(plate, cutters)
