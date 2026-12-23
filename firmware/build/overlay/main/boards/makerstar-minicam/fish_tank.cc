@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <esp_log.h>
 
 // Single exact clownfish, 3D sprite rotation, XYZ swimming.
 // Depth (z) changes size/brightness; heading selects 1 of 32 sprite angles;
@@ -10,7 +11,6 @@
 
 static constexpr int kTankW = 240;
 static constexpr int kTankH = 240;
-static constexpr int kTankY = (320 - kTankH) / 2;
 static constexpr float kPi = 3.14159265f;
 
 struct Pellet { float x, y; bool active; };
@@ -42,23 +42,47 @@ FishTank& FishTank::GetInstance() {
 void FishTank::Init(lv_obj_t* parent) {
     if (canvas_ != nullptr) return;
     draw_buf_ = lv_draw_buf_create(kTankW, kTankH, LV_COLOR_FORMAT_RGB565, 0);
+    if (draw_buf_ == nullptr) {
+        ESP_LOGE("FishTank", "Canvas buffer allocation failed; tank disabled, Xiaozhi continues");
+        return;
+    }
     canvas_ = lv_canvas_create(parent);
+    if (canvas_ == nullptr) {
+        ESP_LOGE("FishTank", "Canvas creation failed; tank disabled, Xiaozhi continues");
+        lv_draw_buf_destroy(draw_buf_);
+        draw_buf_ = nullptr;
+        return;
+    }
     lv_canvas_set_draw_buf(canvas_, draw_buf_);
-    lv_obj_set_pos(canvas_, 0, kTankY);
     lv_obj_set_size(canvas_, kTankW, kTankH);
+    Layout(LV_HOR_RES, LV_VER_RES);
     lv_obj_set_style_pad_all(canvas_, 0, 0);
     lv_obj_set_style_border_width(canvas_, 0, 0);
     lv_obj_remove_flag(canvas_, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_remove_flag(canvas_, LV_OBJ_FLAG_CLICKABLE);
     timer_ = lv_timer_create(TimerCb, 50, this);  // 20 fps
+    if (timer_ == nullptr) {
+        ESP_LOGE("FishTank", "Timer creation failed; tank disabled, Xiaozhi continues");
+        lv_obj_del(canvas_);
+        canvas_ = nullptr;
+        lv_draw_buf_destroy(draw_buf_);
+        draw_buf_ = nullptr;
+    }
 }
 
-void FishTank::Feed() { command_ = 1; }
-void FishTank::ComeHere() { command_ = 2; }
-void FishTank::Hide() { command_ = 3; }
-void FishTank::Spin() { command_ = 4; }
-void FishTank::Sleep() { command_ = 5; }
-void FishTank::Wake() { command_ = 6; }
+void FishTank::Layout(int screen_width, int screen_height) {
+    if (canvas_ == nullptr) return;
+    // Centre the square tank in either orientation: portrait 240x320
+    // gives (0,40); landscape 320x240 gives (40,0).
+    lv_obj_set_pos(canvas_, (screen_width - kTankW) / 2, (screen_height - kTankH) / 2);
+}
+
+void FishTank::Feed() { std::lock_guard<std::mutex> lock(command_mutex_); commands_.push(1); }
+void FishTank::ComeHere() { std::lock_guard<std::mutex> lock(command_mutex_); commands_.push(2); }
+void FishTank::Hide() { std::lock_guard<std::mutex> lock(command_mutex_); commands_.push(3); }
+void FishTank::Spin() { std::lock_guard<std::mutex> lock(command_mutex_); commands_.push(4); }
+void FishTank::Sleep() { std::lock_guard<std::mutex> lock(command_mutex_); commands_.push(5); }
+void FishTank::Wake() { std::lock_guard<std::mutex> lock(command_mutex_); commands_.push(6); }
 
 void FishTank::SetVisible(bool visible) {
     visible_ = visible;
@@ -78,8 +102,15 @@ void FishTank::Tick() {
     const float dt = 0.05f;
     float t = frame_ * dt;
 
-    if (command_ != 0) {
-        int cmd = command_; command_ = 0;
+    int cmd = 0;
+    {
+        std::lock_guard<std::mutex> lock(command_mutex_);
+        if (!commands_.empty()) {
+            cmd = commands_.front();
+            commands_.pop();
+        }
+    }
+    if (cmd != 0) {
         if (cmd == 1) {
             mode = 0;
             for (auto& p : pellets) {

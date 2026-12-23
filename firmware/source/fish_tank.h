@@ -3,6 +3,8 @@
 // Exact reference clownfish extruded to 3D: 32 angles x 6 tail phases,
 // pre-rendered sprites (clown_sprite.h, palette + RLE). Pure black background.
 #include <lvgl.h>
+#include <mutex>
+#include <queue>
 
 class FishTank {
 public:
@@ -15,6 +17,7 @@ public:
     void Sleep();      // settle near plants, slow, dim, Zzz
     void Wake();       // wake up, burst of speed
     void SetVisible(bool visible);
+    void Layout(int screen_width, int screen_height);
 
 private:
     FishTank() = default;
@@ -25,7 +28,8 @@ private:
     lv_obj_t* canvas_ = nullptr;
     lv_draw_buf_t* draw_buf_ = nullptr;
     lv_timer_t* timer_ = nullptr;
-    volatile int command_ = 0;  // 1 feed 2 come 3 hide 4 spin 5 sleep 6 wake
+    std::mutex command_mutex_;
+    std::queue<int> commands_;  // 1 feed 2 come 3 hide 4 spin 5 sleep 6 wake
     bool visible_ = true;
     uint32_t frame_ = 0;
 };

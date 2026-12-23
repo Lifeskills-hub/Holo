@@ -30,6 +30,7 @@ public:
     bool IsLandscape() const;
     void ToggleOrientation();
     void SetPreviewImage(std::unique_ptr<LvglImage> image) override;
+    void SetChatMessage(const char* role, const char* content) override;
 
 private:
     enum class MenuItem : uint8_t {

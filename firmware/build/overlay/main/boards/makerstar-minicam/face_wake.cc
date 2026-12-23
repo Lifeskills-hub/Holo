@@ -99,23 +99,29 @@ void FaceWake::TaskLoop() {
             candidate_since_us = now_us;
         }
 
-        if (candidate_external_power != stable_external_power &&
-            now_us - candidate_since_us >= kPowerStableUs) {
-            stable_external_power = candidate_external_power;
+        // Asymmetric debounce: enabling requires 2s of stable external
+        // power, but losing external power disables detection immediately
+        // so it can never run (or trigger) on battery after unplugging.
+        if (!power.external_power && stable_external_power) {
+            stable_external_power = false;
             consecutive_faces = 0;
             presence_latched = false;
             auto_sleep_armed = false;
             logged_camera_unavailable = false;
-            if (stable_external_power) {
-                detector_failed = false;
-                ESP_LOGI(TAG,
-                         "External power stable (charger ref raw=%d); face detection enabled",
-                         power.charger_ref_raw);
-            } else {
-                ESP_LOGI(TAG,
-                         "External power removed (charger ref raw=%d); face detection disabled on battery",
-                         power.charger_ref_raw);
-            }
+            ESP_LOGI(TAG,
+                     "External power removed (charger ref raw=%d); face detection disabled immediately",
+                     power.charger_ref_raw);
+        } else if (candidate_external_power && !stable_external_power &&
+                   now_us - candidate_since_us >= kPowerStableUs) {
+            stable_external_power = true;
+            consecutive_faces = 0;
+            presence_latched = false;
+            auto_sleep_armed = false;
+            logged_camera_unavailable = false;
+            detector_failed = false;
+            ESP_LOGI(TAG,
+                     "External power stable (charger ref raw=%d); face detection enabled",
+                     power.charger_ref_raw);
         }
 
         if (!stable_external_power) {
@@ -230,8 +236,10 @@ void FaceWake::TaskLoop() {
             last_face_us = after_detect_us;
             consecutive_faces = std::min(consecutive_faces + 1, kRequiredConsecutiveFaces);
 
+            const PowerState power_now = power_callback_ ? power_callback_() : PowerState{};
             if (consecutive_faces >= kRequiredConsecutiveFaces && !presence_latched &&
                 after_detect_us - last_wake_us >= kWakeCooldownUs &&
+                power_now.external_power &&
                 app.GetDeviceState() == kDeviceStateIdle) {
                 presence_latched = true;
                 auto_sleep_armed = true;
@@ -246,9 +254,12 @@ void FaceWake::TaskLoop() {
                 // Run the wake invocation on Xiaozhi's main task and check
                 // idle again there, in case the user started talking or
                 // pressed a button while detection was running.
-                app.Schedule([]() {
+                app.Schedule([this]() {
                     auto& application = Application::GetInstance();
-                    if (application.GetDeviceState() == kDeviceStateIdle) {
+                    const PowerState scheduled_power =
+                        power_callback_ ? power_callback_() : PowerState{};
+                    if (scheduled_power.external_power &&
+                        application.GetDeviceState() == kDeviceStateIdle) {
                         application.WakeWordInvoke("你好小智");
                     }
                 });

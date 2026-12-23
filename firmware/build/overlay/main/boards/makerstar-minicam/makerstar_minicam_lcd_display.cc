@@ -80,11 +80,11 @@ void MakerstarMinicamLcdDisplay::SetupUI() {
 
     DisplayLockGuard lock(this);
     FishTank::GetInstance().Init(lv_screen_active());
-    if (low_battery_popup_ != nullptr) {
-        lv_obj_remove_flag(low_battery_popup_, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_set_size(low_battery_popup_, 1, 1);
-        lv_obj_align(low_battery_popup_, LV_ALIGN_TOP_LEFT, -LV_HOR_RES, -LV_VER_RES);
-    }
+    // Keep status/chat/low-battery UI above the tank canvas.
+    if (top_bar_ != nullptr) lv_obj_move_foreground(top_bar_);
+    if (status_bar_ != nullptr) lv_obj_move_foreground(status_bar_);
+    if (bottom_bar_ != nullptr) lv_obj_move_foreground(bottom_bar_);
+    if (low_battery_popup_ != nullptr) lv_obj_move_foreground(low_battery_popup_);
     CreateSettingsMenuLocked();
     ApplyMenuThemeLocked();
     RefreshSettingsMenuLocked();
@@ -92,13 +92,6 @@ void MakerstarMinicamLcdDisplay::SetupUI() {
 
 void MakerstarMinicamLcdDisplay::SetTheme(Theme* theme) {
     SpiLcdDisplay::SetTheme(theme);
-
-    if (low_battery_popup_ != nullptr) {
-        DisplayLockGuard lock(this);
-        lv_obj_remove_flag(low_battery_popup_, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_set_size(low_battery_popup_, 1, 1);
-        lv_obj_align(low_battery_popup_, LV_ALIGN_TOP_LEFT, -LV_HOR_RES, -LV_VER_RES);
-    }
 
     if (settings_menu_ == nullptr) {
         return;
@@ -110,21 +103,10 @@ void MakerstarMinicamLcdDisplay::SetTheme(Theme* theme) {
 }
 
 void MakerstarMinicamLcdDisplay::UpdateStatusBar(bool update_all) {
-    auto* saved_low_battery_popup = low_battery_popup_;
-    auto* saved_low_battery_label = low_battery_label_;
-    low_battery_popup_ = nullptr;
-    low_battery_label_ = nullptr;
-
     SpiLcdDisplay::UpdateStatusBar(update_all);
-
-    low_battery_popup_ = saved_low_battery_popup;
-    low_battery_label_ = saved_low_battery_label;
-
     DisplayLockGuard lock(this);
     if (low_battery_popup_ != nullptr) {
-        lv_obj_remove_flag(low_battery_popup_, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_set_size(low_battery_popup_, 1, 1);
-        lv_obj_align(low_battery_popup_, LV_ALIGN_TOP_LEFT, -LV_HOR_RES, -LV_VER_RES);
+        lv_obj_move_foreground(low_battery_popup_);
     }
 }
 
@@ -277,9 +259,11 @@ void MakerstarMinicamLcdDisplay::ToggleOrientation() {
         }
         lv_obj_update_layout(content_);
     }
+    FishTank::GetInstance().Layout(LV_HOR_RES, LV_VER_RES);
     if (low_battery_popup_ != nullptr) {
         lv_obj_set_size(low_battery_popup_, LV_HOR_RES * 0.9, lv_obj_get_height(low_battery_popup_));
         lv_obj_align(low_battery_popup_, LV_ALIGN_BOTTOM_MID, 0, -4);
+        lv_obj_move_foreground(low_battery_popup_);
     }
 #if !CONFIG_USE_WECHAT_MESSAGE_STYLE
     if (preview_image_ != nullptr) {
@@ -386,6 +370,7 @@ void MakerstarMinicamLcdDisplay::SetPreviewImage(std::unique_ptr<LvglImage> imag
         esp_timer_stop(preview_timer_);
         lv_obj_remove_flag(emoji_box_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(preview_image_, LV_OBJ_FLAG_HIDDEN);
+        FishTank::GetInstance().SetVisible(true);
         preview_image_cached_.reset();
         if (gif_controller_) {
             gif_controller_->Start();
@@ -404,10 +389,23 @@ void MakerstarMinicamLcdDisplay::SetPreviewImage(std::unique_ptr<LvglImage> imag
         gif_controller_->Stop();
     }
     lv_obj_add_flag(emoji_box_, LV_OBJ_FLAG_HIDDEN);
+    FishTank::GetInstance().SetVisible(false);
     lv_obj_remove_flag(preview_image_, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_foreground(preview_image_);
     esp_timer_stop(preview_timer_);
     ESP_ERROR_CHECK(esp_timer_start_once(preview_timer_, PREVIEW_IMAGE_DURATION_MS * 1000));
 #endif
+}
+
+void MakerstarMinicamLcdDisplay::SetChatMessage(const char* role, const char* content) {
+    SpiLcdDisplay::SetChatMessage(role, content);
+    DisplayLockGuard lock(this);
+    if (bottom_bar_ != nullptr) {
+        lv_obj_move_foreground(bottom_bar_);
+    }
+    if (low_battery_popup_ != nullptr) {
+        lv_obj_move_foreground(low_battery_popup_);
+    }
 }
 
 void MakerstarMinicamLcdDisplay::CreateSettingsMenuLocked() {
