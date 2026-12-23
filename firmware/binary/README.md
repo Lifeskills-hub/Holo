@@ -8,7 +8,7 @@ Latest firmware: `clownfish-facewake-wifi-merged.bin`
 The binary is stored as base64 text parts because the upload path used for this repo is text-only. Rebuild the exact .bin with:
 
 ```sh
-cat clownfish-facewake-wifi-merged.bin.b64.part* | base64 -d > clownfish-facewake-wifi-merged.bin
+grep -h -v '^#' clownfish-facewake-wifi-merged.bin.b64.part* | base64 -d > clownfish-facewake-wifi-merged.bin
 sha256sum clownfish-facewake-wifi-merged.bin
 ```
 
