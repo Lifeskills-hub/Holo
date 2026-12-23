@@ -1,0 +1,213 @@
+ESP32-S3 2.8-Inch Board — Developer Guide
+Xiaozhi Vision Mini （征辰科技视觉mini / makerstar-minicam), 2.8-inch screen variant. Everything
+required to develop, build and flash custom firmware. Compiled 16 December 2026 from seller
+documents and source package. Dual-eye variant, videos and marketing material excluded.
+
+
+
+1. Hardware overview
+ Item                      Specification
+
+ Main board                40 × 40mm PCB, mounting holes near corners, USB-C on bottom edge
+
+ MCU                       ESP32-S3 N16R8 — 16MB flash, 8MB PSRAM, WiFi + BLE
+
+ Screen (this variant)     2.8" IPS 240×320, active area 43.2 × 57.6mm, module ~50 × 69.2mm, SPI,
+                           backlight GPIO42
+
+ Camera                    GC0308, 300k pixel, ~130° view, module ~8×8mm, height 5.7mm, FPC 23mm
+                           (customizable), 24-pin 0.5mm FPC bottom-contact socket
+
+ Audio codec               ES8388, I2C control + I2S audio, hardware echo cancellation, single mic, any-word
+                           voice interruption
+
+ Speaker                   Up to 3W, 4Ω/8Ω, MX1.25 connector (SPK+/SPK− pads also exposed)
+
+ Microphone                MX1.25 connector, MIC_1P/MIC_1N pads exposed
+
+ Battery                   1000mAh LiPo, ZH1.5 connector, replaceable; charging via USB-C
+
+ Buttons                   BOOT (IO11), power key pad, volume +/− (IO9 analog), 3 external buttons in kit
+
+ Connectivity variants     WiFi build and 4G build (separate firmware); mode switching per seller videos
+Architecture: GC0308 camera → ESP32-S3 → ES8388 audio + SPI screen. Stock firmware is Xiaozhi AI
+voice/vision chat; camera is on-demand cloud vision only, no continuous presence detection.
+
+
+2. Complete pin map
+Camera (GC0308, DVP parallel)
+ Signal                      GPIO                       Signal                       GPIO
+
+ VSYNC                       21                         D7                           15
+
+ HREF (HSYNC)                18                         D6                           10
+
+ PCLK                        16                         D5                           44
+
+ XCLK                        17 (24MHz)                 D4                           8
+
+ SIOD / SIOC (SCCB)          1 / 2 (shared audio I2C)   D3                           6
+
+ PWDN / RESET                not connected              D2                           5
+
+                                                        D1                           43
+
+                                                        D0                           7
+
+
+Audio (ES8388)
+ Signal                        GPIO                      Signal                        GPIO
+
+ SDA (I2C)                     1                         DOUT (I2S to codec)           45
+
+ SCL (I2C)                     2                         DIN (I2S from codec)          12
+
+ BCLK (I2S bit clock)          14                        WS / LRCK                     13
+
+ MCLK (I2S master clock)       38                        Sample rate                   24kHz in/out
+
+
+Screen, power, controls, expansion
+ Function                    GPIO / pad                 Notes
+
+ Display MOSI                GPIO41                     ST7789 serial SPI, mode 0
+
+ Display CLK                 GPIO46                     SPI clock - NOT a free pin
+
+ Display DC                  GPIO39                     Data/command
+
+ Display CS                  GPIO40                     Chip select
+
+ Display RST                 Not connected              Software reset only
+
+ Screen backlight            GPIO42                     Output inverted in config
+                                                        (DISPLAY_BACKLIGHT_OUTPUT_INVERT true)
+
+ Battery level ADC           IO3 (ADC ch 2)             Full voltage 4200mV
+
+ Charger reference ADC       IO4 (ADC ch 3)             Ref 1270mV, charger detect ratio 1.3
+
+ Volume +/-                  IO9 (ADC ch 8)             Down 0-700mV, up 900-3000mV
+
+ BOOT key                    IO11                       Download mode / user button
+
+ Builtin LED                 IO48                       Status LED - repurpose only in custom firmware
+
+ State output                IO47                       State signal output - repurpose only in custom firmware
+
+ Power key                   Pad                        Long-press power on/off, short-press interrupt,
+                                                        double-click settings (stock firmware)
+
+ Free expansion GPIOs        None confirmed             IO39-41/46 = display, IO47/48 = state/LED, IO38 =
+                                                        audio MCLK. Add-ons need a repurposed pin or I2C
+                                                        expander
+
+ Power pads                  VBAT, GND, 3V3             3V3 rail for external modules — mind current budget
+
+ Charging expansion          VBUS, GND                  External charging input
+
+ Reset                       EN, RESET pads             Hardware reset access
+All pins above are exact, from main/boards/makerstar-minicam/config.h in the seller source. Caution: GPIO19/20
+are native USB; strapping and flash/PSRAM pins must not be repurposed.
+
+
+3. Display notes (2.8-inch variant)
+• 240×320 ST7789 serial SPI (LCD_TYPE_ST7789_SERIAL), SPI mode 0, invert colour true, RGB
+   element order, offsets 0/0, mirror X/Y false, swap XY false. Landscape config also defined: 320×240,
+   mirror X true, swap XY true.
+• For the cyber fish tank, draw in the centre 240×240 square (43.2 × 43.2mm); black strips top/bottom
+   hide under the prism mount.
+• 65k colours; 8MB PSRAM allows full framebuffer + double buffering; 20–30fps sprite animation is
+   realistic.
+• Seller datasheet in the pack covers the 2.0" option (T200H7-C14-05, ST7789P3, module 34.6 ×
+   47.8mm, active 30.6 × 40.8mm, 14-pin FPC) — do not use its dimensions for the 2.8" build.
+• Prism reflection loses ~half the light: use black background, saturated colours, backlight at full for
+   hologram effect.
+
+
+4. Source code package
+ Item                          Detail
+
+ Archive                       1、2.0和 2.8寸屏幕版本代码 (66.9MB)
+
+ Framework                     ESP-IDF 5.5.2 (source zip: makerstar-minicam源码-IDF使用5.5.2版本.zip)
+
+ Board name                    makerstar-minicam (board选择makerstar-minicam.txt)
+
+ Builds inside                 WiFi version source + 2.2.1视觉迷你WiFi版本.bin; 4G version source + 4G.bin
+
+ Help file                     读取不到COM口怎么办？.mp4 — COM port troubleshooting video
+The dual-eye source (0.71/1.28", 67.4MB, xiaozhi-esp32-makerstar-0.71-1.28) is a different board variant — not
+needed for this build.
+
+
+5. Build requirements
+• Toolchain: ESP-IDF 5.5.2 exactly (seller source targets it; other versions may break component
+   APIs).
+• Target: esp32s3, 16MB flash, 8MB octal PSRAM enabled in sdkconfig.
+• Board selection: makerstar-minicam per seller note; confirm screen size config = 2.8" before
+   building.
+• Typical flow: idf.py set-target esp32s3 → idf.py menuconfig (board/screen) → idf.py build → idf.py
+   -p COMx flash monitor.
+• Keep stock firmware: save the seller .bin (WiFi or 4G matching your unit) before first custom flash
+   — it is the restore path.
+
+
+6. Flashing requirements
+ Method                        Detail
+
+ Online tool                   创客星辰-在线烧录工具.html (seller recommended, simple 4-step flash per
+                               简单4步烧录.txt)
+
+ Offline tool                  flash_download_tool_3.9.7.rar in 3、烧录工具以及烧录方法 archive (123.9MB) —
+                               backup if online flashing fails
+
+ Connection                    USB-C data cable; board appears as COM port (see COM-port help video if not
+                               detected)
+
+ Download mode                 BOOT IO11 held during reset if auto-download fails
+
+ Notes doc                     烧录固件注意事项.docx — read before flashing
+
+ Wake fix                      出现长时间不对话后无法唤醒解决办法.txt — if unit will not wake after long idle
+Flashing replaces stock Xiaozhi firmware entirely. Custom firmware must reimplement anything still wanted (voice
+chat, vision, wake word) or add it back via Xiaozhi MCP tools.
+
+
+7. Mechanical / CAD
+• Board: 40 × 40mm; CAD: top(1).dxf (top structure, 2.2MB), 底面图.dxf (bottom structure, 1MB);
+   dimension archive 视觉迷你板子尺寸结构.rar.
+• Screen module: ~50 × 69.2mm; active 43.2 × 57.6mm; centre square crop 43.2mm.
+• Camera: module ~8×8mm, 5.7mm tall, FPC 23mm — position front-facing for vision/presence.
+• Fish-tank base (planned): ~76 × 92 × 34mm matte black enclosure, screen flat facing up, 50.5 ×
+   50.5mm prism recess with 3mm lip, speaker grille, mic hole, 3 buttons (feed/volume/power), USB-C
+   cutout, vents, M2 screws. Untested — cardboard mock-up first.
+
+
+8. Custom firmware scope (cyber fish tank)
+• Animation: 240×240 sprite/GIF fish, bubbles, plants; pre-rendered frames in flash; 20–30fps.
+• Feeding: existing button (simplest) or voice via custom Xiaozhi MCP tool. TTP223 touch only on a
+   repurposed IO47/IO48 (state/LED) in custom firmware, or via an I2C expander — never IO46, which
+   is the display SPI clock.
+• Presence: LD2410 mmWave recommended over always-on camera (dark, still people, low power,
+   privacy) — but no free GPIO is confirmed; repurpose IO47/IO48 in custom firmware or use an I2C
+   expander on SDA1/SCL2. Camera motion/face detection possible (frame differencing / ESP-DL) with
+   battery cost.
+• Power: 1000mAh battery; screen + backlight dominate draw; presence wake + sleep states needed
+   for multi-hour runtime (untested).
+
+
+9. Checklist before first custom flash
+• Confirm unit variant: 2.8" screen, WiFi or 4G build.
+• Back up seller .bin and note current firmware version.
+• Install ESP-IDF 5.5.2; build unmodified source first; flash and verify stock behaviour.
+• Pin map in Section 2 is taken directly from config.h; board .cc and LCD display .cc files accompany
+   this guide.
+• Only then modify: animation, feeding, presence. Test on bench power before battery/enclosure.
+
+
+Sources: seller ZSpace share documents (interface description, manual V2.0, flashing notes, screen/camera
+datasheets, DXF drawings) and source code (main/boards/makerstar-minicam/config.h, makerstar_minicam.cc,
+makerstar_minicam_lcd_display.cc), downloaded 16 December 2026. This guide documents requirements; it does
+not replace the seller originals.
+
