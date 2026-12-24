@@ -8,3 +8,4 @@ Short-screw modification 2026-12-24: top-shell counterbores enlarged to 4.8mm di
  Counterbore centres corrected to actual v9 screw centres x=±37mm, y=±43mm.
  Bottom shell: 3.4mm clearance cut through wall lip over each pilot hole so entrance is not half-covered; pilot below remains ~2.6mm.
  Stack fix: counterbore 13mm deep (floor z=25mm), bottom pilot boss raised to z=24.2mm with 2.4mm pilot, for 5mm thread engagement to z=20mm.
+ Corner reinforcement pads added around counterbores to prevent corner wall breakthrough.
