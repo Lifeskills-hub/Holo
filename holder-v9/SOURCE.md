@@ -5,3 +5,4 @@ Holder v9 print pack shared by Kean Et via Ziggy on 2026-12-24. Original zip `ho
 Checked against Eng specs 2026-12-24: centre (0,+9), window 44x44mm, screen bay 53x71.5mm with centring ribs to 50.9mm, button pockets 17.8mm/openings 13.8mm. Assumptions remain: screen 50x69.2x3.0mm, board holes 34x34mm, button/speaker/battery sizes, no test print yet.
 
 Short-screw modification 2026-12-24: top-shell counterbores enlarged to 4.8mm diameter, 12mm deep below deck, for screws 2.7mm thread / 7mm total / 4mm head. Only the top shell STL differs from the original v9 pack.
+ Counterbore centres corrected to actual v9 screw centres x=±37mm, y=±43mm.
